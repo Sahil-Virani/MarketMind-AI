@@ -1,0 +1,160 @@
+@import "tailwindcss";
+
+/* ── Dark terminal theme tokens ──────────────────────────────────────────────
+   The whole app runs on a single dark surface scale so cards layer with depth
+   instead of all sitting at the same elevation like a form.                    */
+:root {
+  --bg-0: #07090f;   /* page base (deepest) */
+  --bg-1: #0b0e16;   /* app background */
+  --bg-2: #11151f;   /* card surface */
+  --bg-3: #161b27;   /* raised / hover surface */
+  --line: #232a38;   /* hairline borders */
+  --line-soft: #1a1f2b;
+
+  --ink-0: #f1f5f9;  /* primary text */
+  --ink-1: #cbd5e1;  /* secondary */
+  --ink-2: #94a3b8;  /* muted */
+  --ink-3: #64748b;  /* faint */
+
+  --accent: #6366f1;       /* indigo */
+  --accent-2: #22d3ee;     /* cyan, for "live data" accents */
+  --background: var(--bg-1);
+  --foreground: var(--ink-0);
+}
+
+html, body {
+  background: var(--bg-1);
+  color: var(--ink-0);
+}
+
+body {
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Monospace tabular figures for all the "terminal" numbers */
+.mm-mono {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Animated background: drifting gradient mesh + faint grid ─────────────── */
+@keyframes mm-drift-a {
+  0%   { transform: translate(0, 0) scale(1); }
+  50%  { transform: translate(6%, 4%) scale(1.15); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+@keyframes mm-drift-b {
+  0%   { transform: translate(0, 0) scale(1.1); }
+  50%  { transform: translate(-5%, -6%) scale(1); }
+  100% { transform: translate(0, 0) scale(1.1); }
+}
+.mm-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--bg-1);
+}
+.mm-bg::before {
+  /* faint grid */
+  content: "";
+  position: absolute;
+  inset: -2px;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+}
+.mm-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(80px);
+  opacity: 0.5;
+}
+.mm-blob-1 {
+  width: 540px; height: 540px;
+  top: -180px; left: -120px;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.45), transparent 70%);
+  animation: mm-drift-a 22s ease-in-out infinite;
+}
+.mm-blob-2 {
+  width: 460px; height: 460px;
+  top: -120px; right: -100px;
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.30), transparent 70%);
+  animation: mm-drift-b 26s ease-in-out infinite;
+}
+
+/* ── Live status pulse ──────────────────────────────────────────────────── */
+@keyframes mm-pulse-ring {
+  0%   { transform: scale(0.8); opacity: 0.7; }
+  70%  { transform: scale(2.4); opacity: 0; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+.mm-pulse-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: mm-pulse-ring 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* ── Item entrance (timeline nodes, chips, report sections) ─────────────── */
+@keyframes mm-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.mm-rise { animation: mm-rise 0.4s ease-out both; }
+
+/* Per-section staggered reveal for the streamed report */
+.mm-reveal > * {
+  opacity: 0;
+  animation: mm-rise 0.5s ease-out forwards;
+}
+.mm-reveal > *:nth-child(1)  { animation-delay: 0.00s; }
+.mm-reveal > *:nth-child(2)  { animation-delay: 0.06s; }
+.mm-reveal > *:nth-child(3)  { animation-delay: 0.12s; }
+.mm-reveal > *:nth-child(4)  { animation-delay: 0.18s; }
+.mm-reveal > *:nth-child(5)  { animation-delay: 0.24s; }
+.mm-reveal > *:nth-child(6)  { animation-delay: 0.30s; }
+.mm-reveal > *:nth-child(7)  { animation-delay: 0.36s; }
+.mm-reveal > *:nth-child(8)  { animation-delay: 0.42s; }
+.mm-reveal > *:nth-child(9)  { animation-delay: 0.48s; }
+.mm-reveal > *:nth-child(n+10) { animation-delay: 0.54s; }
+
+/* ── Shimmer for "thinking" placeholder bars ────────────────────────────── */
+@keyframes mm-shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.mm-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(148, 163, 184, 0.07) 25%,
+    rgba(148, 163, 184, 0.18) 50%,
+    rgba(148, 163, 184, 0.07) 75%
+  );
+  background-size: 200% 100%;
+  animation: mm-shimmer 1.6s linear infinite;
+}
+
+/* ── Card hover lift ────────────────────────────────────────────────────── */
+.mm-lift { transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
+.mm-lift:hover { transform: translateY(-2px); }
+
+/* ── Focus glow for the command bar ─────────────────────────────────────── */
+.mm-glow:focus-within {
+  border-color: rgba(99, 102, 241, 0.6);
+  box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.4), 0 0 28px rgba(99, 102, 241, 0.18);
+}
+
+/* Thin custom scrollbar to match the dark surface */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+*::-webkit-scrollbar { height: 8px; width: 8px; }
+*::-webkit-scrollbar-thumb { background: var(--line); border-radius: 8px; }

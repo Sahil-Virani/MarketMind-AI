@@ -15,7 +15,7 @@ Build an AI-powered equity research assistant that generates professional invest
 Frontend: Next.js, TypeScript, Tailwind
 Backend: FastAPI, Python
 Database: PostgreSQL
-AI: Claude API
+AI: Google Gemini API
 Data: yfinance or Alpha Vantage
 
 ## Rules

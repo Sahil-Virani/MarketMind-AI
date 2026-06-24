@@ -6,6 +6,10 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from routers import memo
 from routers import research_agent
+from routers import history
+from services.database import init_db
+
+init_db()
 
 app = FastAPI(title="MarketMind AI API")
 
@@ -18,6 +22,7 @@ app.add_middleware(
 
 app.include_router(memo.router, prefix="/api")
 app.include_router(research_agent.router, prefix="/api")
+app.include_router(history.router, prefix="/api")
 
 
 @app.get("/health")

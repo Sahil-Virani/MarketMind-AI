@@ -527,7 +527,19 @@ function CommandBar({
 
 // ── Main component ────────────────────────────────────────────────────────────
 
-export default function ResearchAgentMode() {
+interface ExternalAgentResult {
+  question: string;
+  generated_at: string;
+  report: string;
+  research_trace: Record<string, unknown>;
+}
+
+interface ResearchAgentModeProps {
+  externalResult?: ExternalAgentResult | null;
+  onExternalReset?: () => void;
+}
+
+export default function ResearchAgentMode({ externalResult, onExternalReset }: ResearchAgentModeProps = {}) {
   const [question, setQuestion] = useState("");
   const [loading, setLoading] = useState(false);
   const [live, setLive] = useState<LiveState>(INITIAL_LIVE);
@@ -535,6 +547,19 @@ export default function ResearchAgentMode() {
   const [error, setError] = useState<AppError | null>(null);
   const esRef = useRef<EventSource | null>(null);
   const completedRef = useRef(false);
+
+  useEffect(() => {
+    if (externalResult) {
+      closeStream();
+      setResult(externalResult as AgentResult);
+      setQuestion(externalResult.question);
+      setError(null);
+      setLive(INITIAL_LIVE);
+      setLoading(false);
+      completedRef.current = true;
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [externalResult]);
 
   function closeStream() {
     if (esRef.current) {
@@ -701,6 +726,7 @@ export default function ResearchAgentMode() {
     setQuestion("");
     setLive(INITIAL_LIVE);
     completedRef.current = false;
+    onExternalReset?.();
   };
 
   const finalConfidence = result?.research_trace?.final_confidence;

@@ -79,3 +79,34 @@ class ResearchAgentResponse(BaseModel):
     generated_at: datetime
     report: str
     research_trace: dict
+
+
+# ── History Models ────────────────────────────────────────────────────────────
+
+class MemoHistoryItem(BaseModel):
+    id: int
+    ticker: str
+    generated_at: datetime
+    preview: str
+
+
+class MemoHistoryDetail(BaseModel):
+    id: int
+    ticker: str
+    generated_at: datetime
+    memo: str
+
+
+class ResearchHistoryItem(BaseModel):
+    id: int
+    question: str
+    generated_at: datetime
+    final_confidence_score: int | None
+
+
+class ResearchHistoryDetail(BaseModel):
+    id: int
+    question: str
+    generated_at: datetime
+    report: str
+    research_trace: dict

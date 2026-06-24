@@ -3,6 +3,7 @@ from models.schemas import MemoRequest, MemoOutput
 from services.stock_data import fetch_stock_data, UpstreamError
 from services.news import fetch_news
 from services.ai import generate_equity_memo
+from services.database import save_memo
 from services.gemini_client import (
     GeminiCallError,
     MissingApiKeyError,
@@ -66,8 +67,10 @@ def generate_memo(request: MemoRequest) -> MemoOutput:
     display_ticker = (
         f"{stock_data.ticker} vs {peer_data.ticker}" if peer_data else stock_data.ticker
     )
-    return MemoOutput(
+    output = MemoOutput(
         ticker=display_ticker,
         generated_at=stock_data.generated_at,
         memo=memo_text,
     )
+    save_memo(output.ticker, output.generated_at, output.memo)
+    return output

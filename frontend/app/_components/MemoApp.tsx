@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Header from "./Header";
 import TickerInput from "./TickerInput";
 import MemoDisplay from "./MemoDisplay";
 import ErrorCard from "./ErrorCard";
 import ResearchAgentMode from "./ResearchAgentMode";
+import HistoryPanel, { type MemoResult as HistoryMemoResult, type AgentResult as HistoryAgentResult } from "./HistoryPanel";
 import { parseErrorDetail, type AppError } from "./errorDetail";
 
 type Mode = "memo" | "agent";
@@ -94,14 +95,28 @@ function ModeSelector({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => v
   );
 }
 
-// ── Memo Mode (logic unchanged) ───────────────────────────────────────────────
+// ── Memo Mode ─────────────────────────────────────────────────────────────────
 
-function MemoMode() {
+interface MemoModeProps {
+  externalResult?: MemoResult | null;
+  onExternalReset?: () => void;
+}
+
+function MemoMode({ externalResult, onExternalReset }: MemoModeProps = {}) {
   const [ticker, setTicker] = useState("");
   const [compareTicker, setCompareTicker] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<MemoResult | null>(null);
   const [error, setError] = useState<AppError | null>(null);
+
+  useEffect(() => {
+    if (externalResult) {
+      setResult(externalResult);
+      setTicker(externalResult.ticker);
+      setError(null);
+      setLoading(false);
+    }
+  }, [externalResult]);
 
   const handleSubmit = async () => {
     const trimmed = ticker.trim();
@@ -147,6 +162,7 @@ function MemoMode() {
     setError(null);
     setTicker("");
     setCompareTicker("");
+    onExternalReset?.();
   };
 
   const isComparison = compareTicker.trim().length > 0;
@@ -206,6 +222,20 @@ function MemoMode() {
 
 export default function MemoApp() {
   const [mode, setMode] = useState<Mode>("agent");
+  const [externalMemo, setExternalMemo] = useState<MemoResult | null>(null);
+  const [externalResearch, setExternalResearch] = useState<HistoryAgentResult | null>(null);
+
+  function handleLoadMemo(result: HistoryMemoResult) {
+    setExternalMemo(result as MemoResult);
+    setExternalResearch(null);
+    setMode("memo");
+  }
+
+  function handleLoadResearch(result: HistoryAgentResult) {
+    setExternalResearch(result);
+    setExternalMemo(null);
+    setMode("agent");
+  }
 
   return (
     <div className="relative min-h-screen">
@@ -214,7 +244,18 @@ export default function MemoApp() {
         <Header />
         <main className="mx-auto max-w-6xl px-4 sm:px-6 py-8 space-y-6">
           <ModeSelector mode={mode} onChange={setMode} />
-          {mode === "memo" ? <MemoMode /> : <ResearchAgentMode />}
+          {mode === "memo" ? (
+            <MemoMode
+              externalResult={externalMemo}
+              onExternalReset={() => setExternalMemo(null)}
+            />
+          ) : (
+            <ResearchAgentMode
+              externalResult={externalResearch}
+              onExternalReset={() => setExternalResearch(null)}
+            />
+          )}
+          <HistoryPanel onLoadMemo={handleLoadMemo} onLoadResearch={handleLoadResearch} />
         </main>
       </div>
     </div>
